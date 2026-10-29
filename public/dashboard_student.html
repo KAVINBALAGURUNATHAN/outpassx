@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Dashboard</title>
+  <style>
+    body { font-family: Arial; padding:20px; background:#f4f6f9; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    input, button { padding: 5px; margin-top: 5px; width: 100%; }
+    .form-box { background:#fff; padding:20px; border-radius:10px; max-width:400px; margin-bottom:20px; }
+  </style>
+</head>
+<body>
+  <h2>Student Dashboard</h2>
+  <div class="form-box">
+    <h3>Submit Outpass Request</h3>
+    <input type="date" id="date_from">
+    <input type="date" id="date_to">
+    <input type="text" id="reason" placeholder="Reason">
+    <button onclick="submitOutpass()">Submit</button>
+  </div>
+
+  <h3>Your Outpass Requests</h3>
+  <table id="outpass_table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Date From</th>
+        <th>Date To</th>
+        <th>Reason</th>
+        <th>Status</th>
+        <th>Parent Approval</th>
+        <th>Advisor Approval</th>
+        <th>HOD Approval</th>
+        <th>Floor Approval</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+<script src="js/common.js"></script>
+<script src="js/student.js"></script>
+</body>
+</html>
