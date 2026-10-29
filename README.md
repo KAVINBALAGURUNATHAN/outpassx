@@ -6,7 +6,7 @@ A hostel outpass management system. A student's request to leave campus passes t
 Student → Parent (OTP) → Class Advisor → HOD → Floor Incharge → Approved
 ```
 
-**Live demo:** _coming soon_
+**Live demo:** https://outpassx.vercel.app
 
 ## Features
 
