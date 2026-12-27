@@ -11,7 +11,7 @@ const pool = mysql.createPool({
   // Cloud MySQL (Aiven, TiDB) requires TLS; DB_CA_CERT holds the provider's CA (PEM)
   ssl: process.env.DB_SSL === 'true'
     ? (process.env.DB_CA_CERT
-        ? { ca: process.env.DB_CA_CERT.replace(/\n/g, '\n') }
+        ? { ca: process.env.DB_CA_CERT.replace(/\\n/g, '\n') }
         : { rejectUnauthorized: false })
     : undefined,
   dateStrings: true,

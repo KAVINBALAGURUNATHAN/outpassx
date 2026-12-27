@@ -1,0 +1,6 @@
+# Keep local secrets and stray folders out of Vercel uploads
+.env
+.env.*
+!.env.example
+backend
+client/node_modules

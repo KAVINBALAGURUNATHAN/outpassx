@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 
+// The signed-in floor incharge comes from the session token (req.user), never from the request
 async function getIncharge(email) {
   const [rows] = await pool.query(`SELECT hostel, floor FROM floor_incharges WHERE email = ?`, [email]);
   return rows[0];
@@ -9,11 +10,8 @@ async function getIncharge(email) {
 
 // GET HOD-approved requests for students on this floor incharge's floor
 router.get('/requests', async (req, res) => {
-  const { email } = req.query;
-  if (!email) return res.status(400).json({ message: 'Email required' });
-
   try {
-    const incharge = await getIncharge(email);
+    const incharge = await getIncharge(req.user.email);
     if (!incharge) return res.json([]);
 
     const [requests] = await pool.query(
@@ -36,11 +34,8 @@ router.get('/requests', async (req, res) => {
 
 // Bulk approve all pending requests on this floor (declared before /requests/:id)
 router.put('/requests/bulk-approve', async (req, res) => {
-  const { email } = req.body;
-  if (!email) return res.status(400).json({ success: false, message: 'Email required' });
-
   try {
-    const incharge = await getIncharge(email);
+    const incharge = await getIncharge(req.user.email);
     if (!incharge) return res.status(404).json({ success: false, message: 'Floor incharge not found' });
 
     const [result] = await pool.query(
@@ -58,18 +53,23 @@ router.put('/requests/bulk-approve', async (req, res) => {
   }
 });
 
-// Approve/Reject single request
+// Approve/Reject a single request on this floor
 router.put('/requests/:id', async (req, res) => {
   const { id } = req.params;
   const { approve } = req.body;
 
   try {
+    const incharge = await getIncharge(req.user.email);
+    if (!incharge) return res.status(404).json({ success: false, message: 'Floor incharge not found' });
+
     const [result] = await pool.query(
-      `UPDATE outpasses SET floor_incharge_approval = ?, status = ? WHERE id = ? AND status = 'PENDING_FLOOR'`,
-      [approve ? 1 : 0, approve ? 'APPROVED' : 'REJECTED_BY_FLOOR', id]
+      `UPDATE outpasses o JOIN students s ON o.student_id = s.id
+       SET o.floor_incharge_approval = ?, o.status = ?
+       WHERE o.id = ? AND o.status = 'PENDING_FLOOR' AND s.hostel = ? AND s.floor = ?`,
+      [approve ? 1 : 0, approve ? 'APPROVED' : 'REJECTED_BY_FLOOR', id, incharge.hostel, incharge.floor]
     );
     if (!result.affectedRows)
-      return res.status(400).json({ success: false, message: 'Request is not awaiting floor incharge approval' });
+      return res.status(400).json({ success: false, message: 'Request is not awaiting your approval' });
 
     res.json({ success: true, message: approve ? 'Approved' : 'Rejected' });
 
