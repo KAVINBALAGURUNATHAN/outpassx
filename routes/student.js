@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const { serverError } = require('../utils/errors');
 
 // The signed-in student comes from the session token (req.user), never from the request.
 // Parents confirm by phone outside the app, so a new request goes straight to the class advisor.
@@ -35,8 +36,7 @@ router.post('/request-outpass', async (req, res) => {
     res.json({ success: true, message: 'Outpass request sent to your class advisor' });
 
   } catch (err) {
-    console.error('Error submitting outpass:', err.message);
-    res.status(500).json({ success: false, message: 'Server error' });
+    serverError(req, res, err);
   }
 });
 
@@ -58,8 +58,7 @@ router.get('/outpasses', async (req, res) => {
     res.json({ success: true, data: outpasses });
 
   } catch (err) {
-    console.error('Error fetching outpasses:', err.message);
-    res.status(500).json({ success: false, message: 'Server error' });
+    serverError(req, res, err);
   }
 });
 

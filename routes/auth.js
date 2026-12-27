@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const pool = require('../db');
+const { serverError } = require('../utils/errors');
 const sendOtpMail = require('../utils/mailer');
 const { isDemoEmail } = require('../utils/mailer');
 
@@ -48,8 +49,7 @@ router.post('/send-otp', async (req, res) => {
     });
 
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: 'Server error' });
+    serverError(req, res, err);
   }
 });
 
@@ -92,8 +92,7 @@ router.post('/verify-otp', async (req, res) => {
     res.json({ success: true, message: 'OTP verified', email, role: role.toLowerCase(), token });
 
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: 'Server error' });
+    serverError(req, res, err);
   }
 });
 

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const { serverError } = require('../utils/errors');
 
 // The signed-in advisor comes from the session token (req.user), never from the request
 async function getAdvisorId(email) {
@@ -27,8 +28,7 @@ router.get('/requests', async (req, res) => {
     res.json(requests);
 
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    serverError(req, res, err);
   }
 });
 
@@ -52,8 +52,7 @@ router.put('/requests/:id', async (req, res) => {
     res.json({ success: true, message: approve ? 'Approved' : 'Rejected' });
 
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: 'Server error' });
+    serverError(req, res, err);
   }
 });
 

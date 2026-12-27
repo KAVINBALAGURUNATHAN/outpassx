@@ -32,7 +32,10 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
   }
 
   if (!res.ok || (data && data.success === false)) {
-    throw new ApiError((data && data.message) || 'Something went wrong. Please try again.', res.status);
+    const fallback = res.status >= 502
+      ? "Can't reach the server right now. Please try again in a moment."
+      : 'Something went wrong. Please try again.';
+    throw new ApiError((data && data.message) || fallback, res.status);
   }
   return data;
 }
