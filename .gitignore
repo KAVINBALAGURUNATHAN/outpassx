@@ -6,3 +6,6 @@ node_modules/
 
 .vercel
 .env*
+
+# Built frontend (npm run build writes client/ into public/)
+public/

@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
+const jwt = require('jsonwebtoken');
 const pool = require('../db');
 const sendOtpMail = require('../utils/mailer');
 const { isDemoEmail } = require('../utils/mailer');
 
 const tableMap = {
   student: 'students',
-  parent: 'parents',
   advisor: 'advisors',
   hod: 'hods',
   floor: 'floor_incharges'
@@ -33,7 +33,13 @@ router.post('/send-otp', async (req, res) => {
       [email, role.toUpperCase(), otp]
     );
 
-    await sendOtpMail(email, otp);
+    try {
+      await sendOtpMail(email, otp);
+    } catch (err) {
+      console.error('OTP email failed:', err.code || '', err.message);
+      return res.status(502).json({ success: false, message: 'Could not send the OTP email. Please try again later.' });
+    }
+
     // Demo accounts can't receive mail, so their OTP is returned for display
     res.json({
       success: true,
@@ -49,10 +55,16 @@ router.post('/send-otp', async (req, res) => {
 
 /**
  * POST /auth/verify-otp
+ * On success returns a session token; every role API requires it as "Authorization: Bearer <token>".
  */
 router.post('/verify-otp', async (req, res) => {
   const { email, role, otp } = req.body;
   if (!email || !role || !otp) return res.status(400).json({ success: false, message: 'Email, role, OTP required' });
+
+  if (!process.env.JWT_SECRET) {
+    console.error('JWT_SECRET is not set; cannot issue session tokens');
+    return res.status(500).json({ success: false, message: 'Server authentication is not configured' });
+  }
 
   try {
     const [rows] = await pool.query(
@@ -71,7 +83,13 @@ router.post('/verify-otp', async (req, res) => {
     // Delete OTP after successful verification
     await pool.query(`DELETE FROM otp_sessions WHERE email=? AND role=?`, [email, role.toUpperCase()]);
 
-    res.json({ success: true, message: 'OTP verified', email, role: role.toLowerCase() });
+    const token = jwt.sign(
+      { email, role: role.toLowerCase() },
+      process.env.JWT_SECRET,
+      { expiresIn: '8h' }
+    );
+
+    res.json({ success: true, message: 'OTP verified', email, role: role.toLowerCase(), token });
 
   } catch (err) {
     console.error(err);
